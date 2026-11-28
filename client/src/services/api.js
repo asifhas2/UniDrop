@@ -37,6 +37,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 405 && !import.meta.env.VITE_API_URL && typeof window !== 'undefined' && window.location.hostname.endsWith('vercel.app')) {
+      const errorData = {
+        code: 'MISSING_BACKEND_URL',
+        message: 'Backend URL not configured on Vercel. In Vercel Project Settings -> Environment Variables, add VITE_API_URL pointing to your Render backend URL and redeploy.',
+      };
+      return Promise.reject(errorData);
+    }
     const errorData = error.response?.data?.error || {
       code: 'NETWORK_ERROR',
       message: error.message || 'Unable to connect to UniDrop server.',
