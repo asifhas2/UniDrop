@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { api } from '../services/api.js';
+import { api, resolveBackendUrl } from '../services/api.js';
 import { getSocket, disconnectSocket } from '../services/socket.js';
 import { WebRTCManager } from '../services/webrtc.js';
 
@@ -127,6 +127,7 @@ export const SessionProvider = ({ children }) => {
     socket.on('transfer_signal', ({ event, payload, fromDeviceId }) => {
       if (event === 'relay_file_available' && fromDeviceId !== deviceId && payload) {
         // Incoming file available for this peer in group or 1-to-1
+        const downloadUrl = resolveBackendUrl(payload.downloadUrl);
         const incomingTx = {
           id: payload.transferId,
           name: payload.fileName,
@@ -135,7 +136,7 @@ export const SessionProvider = ({ children }) => {
           speed: 0,
           status: 'completed',
           direction: 'inbound',
-          url: payload.downloadUrl,
+          url: downloadUrl,
           fromDeviceId,
         };
 
@@ -145,7 +146,7 @@ export const SessionProvider = ({ children }) => {
             transferId: payload.transferId,
             name: payload.fileName,
             size: payload.fileSize,
-            url: payload.downloadUrl,
+            url: downloadUrl,
             fromDeviceId,
           },
           ...prev,
@@ -154,7 +155,7 @@ export const SessionProvider = ({ children }) => {
         // Auto-download file
         try {
           const a = document.createElement('a');
-          a.href = payload.downloadUrl;
+          a.href = downloadUrl;
           a.download = payload.fileName;
           document.body.appendChild(a);
           a.click();
@@ -367,7 +368,7 @@ export const SessionProvider = ({ children }) => {
             transferId: res.data.data.transferId,
             fileName: file.name,
             fileSize: file.size,
-            downloadUrl: res.data.data.downloadUrl,
+            downloadUrl: resolveBackendUrl(res.data.data.downloadUrl),
             senderDeviceId: deviceId,
             senderRole: session.role,
           },

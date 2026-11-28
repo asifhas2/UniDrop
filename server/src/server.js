@@ -26,12 +26,12 @@ const startServer = async () => {
     // 3. Start Background Cleanup Scheduler
     cleanupInterval = startCleanupScheduler();
 
-    // 4. Start HTTP & WebSocket Server
-    httpServer.listen(config.port, () => {
+    // 4. Start HTTP & WebSocket Server (bind to 0.0.0.0 for container / cloud hosting like Render)
+    httpServer.listen(config.port, '0.0.0.0', () => {
       logger.info(`=======================================================`);
-      logger.info(` UniDrop Server running on http://localhost:${config.port}`);
+      logger.info(` UniDrop Server running on http://0.0.0.0:${config.port}`);
       logger.info(` Environment: ${config.env}`);
-      logger.info(` Health Check: http://localhost:${config.port}/api/health`);
+      logger.info(` Health Check: http://0.0.0.0:${config.port}/api/health`);
       logger.info(` WebSocket Signaling ready`);
       logger.info(`=======================================================`);
     });

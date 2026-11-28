@@ -15,3 +15,48 @@ export const getLocalNetworkIp = () => {
   }
   return 'localhost';
 };
+
+/**
+ * Validate incoming CORS and WebSocket origin against local development patterns
+ * and production deployment hosts (Vercel, Render, custom domains).
+ */
+export const isOriginAllowed = (origin, configuredClientUrl = '', env = 'development') => {
+  if (!origin) return true;
+
+  const cleanOrigin = origin.trim().replace(/\/+$/, '');
+
+  // Local development LAN / loopback checks
+  if (env === 'development') {
+    if (
+      cleanOrigin.includes('localhost') ||
+      cleanOrigin.includes('127.0.0.1') ||
+      cleanOrigin.includes('192.168.') ||
+      cleanOrigin.startsWith('http://10.') ||
+      cleanOrigin.startsWith('http://172.')
+    ) {
+      return true;
+    }
+  }
+
+  // Parse comma-separated or single CLIENT_URL values
+  const allowedList = configuredClientUrl
+    .split(',')
+    .map((url) => url.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (allowedList.includes(cleanOrigin)) {
+    return true;
+  }
+
+  // Automatic platform support for cloud hosting (Vercel & Render)
+  if (
+    cleanOrigin.endsWith('.vercel.app') ||
+    cleanOrigin.endsWith('.onrender.com') ||
+    cleanOrigin.includes('localhost') ||
+    cleanOrigin.includes('127.0.0.1')
+  ) {
+    return true;
+  }
+
+  return false;
+};

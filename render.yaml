@@ -1,20 +1,21 @@
 services:
   - type: web
-    name: unidrop
+    name: unidrop-backend
     env: node
     plan: free
     region: oregon
-    buildCommand: npm run build
+    rootDir: server
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 10000
       - key: MONGODB_URI
         value: mongodb+srv://UniDrop:j4qZuV5u6HzmbTBl@cluster0.etvdx8p.mongodb.net/unidrop?retryWrites=true&w=majority&appName=Cluster0
+      - key: CLIENT_URL
+        value: https://unidrop-easy.vercel.app
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_JWT_SECRET

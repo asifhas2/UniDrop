@@ -1,12 +1,28 @@
 import axios from 'axios';
 
+// Resolve backend API URL:
+// In production on Vercel: VITE_API_URL should be set (e.g. 'https://unidrop-backend.onrender.com')
+// In local development or unified host: defaults to relative '/api'
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim();
+const backendBaseUrl = rawApiUrl.replace(/\/+$/, '');
+const baseURL = backendBaseUrl ? `${backendBaseUrl}/api` : '/api';
+
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL,
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+export const getBackendBaseUrl = () => backendBaseUrl;
+
+export const resolveBackendUrl = (path = '') => {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return backendBaseUrl ? `${backendBaseUrl}${cleanPath}` : cleanPath;
+};
 
 // Interceptor to inject admin JWT if present
 api.interceptors.request.use((config) => {

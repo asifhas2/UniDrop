@@ -2,20 +2,13 @@ import { Server } from 'socket.io';
 import { registerSignalingHandlers } from './signalingHandler.js';
 import { logger } from '../utils/logger.js';
 import { config } from '../config/environment.js';
+import { isOriginAllowed } from '../utils/networkUtils.js';
 
 export const initSocketServer = (httpServer) => {
   const io = new Server(httpServer, {
     cors: {
       origin: (origin, callback) => {
-        // Allow all local LAN or localhost origins in development
-        if (!origin || config.env === 'development') {
-          return callback(null, true);
-        }
-        if (
-          origin === config.clientUrl ||
-          origin.endsWith('.onrender.com') ||
-          origin.includes('localhost')
-        ) {
+        if (isOriginAllowed(origin, config.clientUrl, config.env)) {
           return callback(null, true);
         }
         callback(null, false);

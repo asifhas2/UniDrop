@@ -4,7 +4,10 @@ let socket = null;
 
 export const getSocket = () => {
   if (!socket) {
-    socket = io({
+    const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim();
+    const socketUrl = rawApiUrl.replace(/\/+$/, '') || undefined;
+
+    socket = io(socketUrl, {
       transports: ['websocket', 'polling'],
       autoConnect: true,
       reconnection: true,

@@ -8,6 +8,7 @@ import { config } from './config/environment.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { isOriginAllowed } from './utils/networkUtils.js';
 
 // Route imports
 import sessionRoutes from './routes/sessionRoutes.js';
@@ -23,35 +24,10 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 
-// CORS Configuration supporting local network pairing (mobile phones on Wi-Fi)
-const isOriginAllowed = (origin) => {
-  if (!origin) return true;
-  if (config.env === 'development') {
-    if (
-      origin.includes('localhost') ||
-      origin.includes('127.0.0.1') ||
-      origin.includes('192.168.') ||
-      origin.startsWith('http://10.') ||
-      origin.startsWith('http://172.')
-    ) {
-      return true;
-    }
-  }
-  // Allow configured clientUrl, or any onrender.com deployment domain, or localhost
-  if (
-    origin === config.clientUrl ||
-    origin.endsWith('.onrender.com') ||
-    origin.includes('localhost') ||
-    origin.includes('127.0.0.1')
-  ) {
-    return true;
-  }
-  return false;
-};
-
+// CORS Configuration supporting local network pairing (mobile phones on Wi-Fi) and cloud hosting (Vercel, Render)
 app.use(cors({
   origin: (origin, callback) => {
-    if (isOriginAllowed(origin)) {
+    if (isOriginAllowed(origin, config.clientUrl, config.env)) {
       return callback(null, true);
     }
     return callback(new Error(`CORS request from ${origin} blocked by security policy.`));
