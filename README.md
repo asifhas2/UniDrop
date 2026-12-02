@@ -73,10 +73,9 @@ npm --prefix server run dev
 npm --prefix client run dev
 ```
 
-* Frontend UI: [http://localhost:5173](http://localhost:5173)
-* Backend API Gateway: [http://localhost:5000](http://localhost:5000)
-* Health Check: [http://localhost:5000/api/health](http://localhost:5000/api/health)
-* Admin Login: [http://localhost:5173/admin](http://localhost:5173/admin) *(Default credentials: `admin` / `UniDropAdmin2026!`)*
+* Frontend UI: https://uni-drop-easy.vercel.app/
+* Backend API Gateway: https://unidrop-backend-lvs0.onrender.com
+* Admin Login:https://uni-drop-easy.vercel.app/admin *(Default credentials: `admin` / `UniDropAdmin2026!`)*
 
 ---
 
